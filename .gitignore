@@ -1,0 +1,30 @@
+# Composer
+/vendor/
+composer.lock
+
+# Tests
+/tests/coverage/
+/phpunit.xml
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+.env.local
+
+# Logs
+*.log
+logs/
+
+# Cache
+cache/
+tmp/

@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sublink PHP - 订阅转换服务</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            padding: 40px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        textarea, input[type="text"], select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus, input[type="text"]:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: auto;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .result-box {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+
+        .result-box h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .result-content {
+            background: #fff;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #e0e0e0;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            color: #dc3545;
+            background: #fff;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #dc3545;
+            margin-top: 20px;
+        }
+
+        .success {
+            color: #28a745;
+            background: #fff;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #28a745;
+            margin-top: 20px;
+        }
+
+        .api-docs {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 1px solid #ddd;
+        }
+
+        .api-docs h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .api-endpoint {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+        }
+
+        .api-endpoint code {
+            background: #e9ecef;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 Sublink PHP</h1>
+        <p class="subtitle">多协议代理订阅聚合转换服务</p>
+
+        <div class="form-group">
+            <label for="subscription">订阅链接或配置内容：</label>
+            <textarea id="subscription" placeholder="输入订阅URL或粘贴配置内容..."></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="client">目标客户端：</label>
+            <select id="client">
+                <option value="clash">Clash</option>
+                <option value="singbox">Sing-box</option>
+                <option value="surge">Surge</option>
+                <option value="xray">Xray</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>选择规则集：</label>
+            <div class="checkbox-group">
+                <label class="checkbox-item">
+                    <input type="checkbox" name="rules" value="minimal"> Minimal
+                </label>
+                <label class="checkbox-item">
+                    <input type="checkbox" name="rules" value="balanced" checked> Balanced
+                </label>
+                <label class="checkbox-item">
+                    <input type="checkbox" name="rules" value="comprehensive"> Comprehensive
+                </label>
+            </div>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn" onclick="generateConfig()">生成配置</button>
+            <button class="btn" onclick="createShortLink()">创建短链接</button>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>处理中...</p>
+        </div>
+
+        <div id="result" style="display:none;">
+            <div class="result-box">
+                <h3>生成结果：</h3>
+                <div class="result-content" id="resultContent"></div>
+            </div>
+        </div>
+
+        <div id="message"></div>
+
+        <div class="api-docs">
+            <h2>📚 API 文档</h2>
+
+            <div class="api-endpoint">
+                <strong>生成 Clash 配置</strong><br>
+                <code>GET /clash?config=订阅URL&selectedRules=["balanced"]</code>
+            </div>
+
+            <div class="api-endpoint">
+                <strong>生成 Sing-box 配置</strong><br>
+                <code>GET /singbox?config=订阅URL</code>
+            </div>
+
+            <div class="api-endpoint">
+                <strong>创建短链接</strong><br>
+                <code>GET /shorten-v2?url=长URL&shortCode=自定义短码</code>
+            </div>
+
+            <div class="api-endpoint">
+                <strong>健康检查</strong><br>
+                <code>GET /health</code>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showLoading() {
+            document.getElementById('loading').classList.add('active');
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('message').innerHTML = '';
+        }
+
+        function hideLoading() {
+            document.getElementById('loading').classList.remove('active');
+        }
+
+        function showMessage(text, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.innerHTML = `<div class="${type}">${text}</div>`;
+        }
+
+        function showResult(content) {
+            document.getElementById('result').style.display = 'block';
+            document.getElementById('resultContent').textContent = content;
+        }
+
+        async function generateConfig() {
+            const subscription = document.getElementById('subscription').value.trim();
+            const client = document.getElementById('client').value;
+            const rules = Array.from(document.querySelectorAll('input[name="rules"]:checked'))
+                .map(cb => cb.value);
+
+            if (!subscription) {
+                showMessage('请输入订阅链接或配置内容', 'error');
+                return;
+            }
+
+            showLoading();
+
+            try {
+                const params = new URLSearchParams({
+                    config: subscription,
+                    selectedRules: JSON.stringify(rules)
+                });
+
+                const response = await fetch(`/${client}?${params}`);
+                const contentType = response.headers.get('content-type');
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error?.message || '请求失败');
+                }
+
+                if (contentType.includes('json')) {
+                    const data = await response.json();
+                    showResult(JSON.stringify(data, null, 2));
+                } else {
+                    const text = await response.text();
+                    showResult(text);
+                }
+
+                showMessage('配置生成成功！', 'success');
+            } catch (error) {
+                showMessage(`错误: ${error.message}`, 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        async function createShortLink() {
+            const subscription = document.getElementById('subscription').value.trim();
+
+            if (!subscription) {
+                showMessage('请输入订阅链接', 'error');
+                return;
+            }
+
+            showLoading();
+
+            try {
+                const params = new URLSearchParams({ url: subscription });
+                const response = await fetch(`/shorten-v2?${params}`);
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error?.message || '创建失败');
+                }
+
+                showResult(`短链接: ${data.data.short_url}\n短码: ${data.data.short_code}\n原始URL: ${data.data.original_url}`);
+                showMessage('短链接创建成功！', 'success');
+            } catch (error) {
+                showMessage(`错误: ${error.message}`, 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+    </script>
+</body>
+</html>
